@@ -24,6 +24,7 @@ from backend.routes import (
     ToolCallingAgent,
 )
 from backend.routes.semantic_route import FilterClause
+from backend.routes.web import WorkbenchApp
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE_SCENARIO = ROOT / "examples" / "sales_audit"
@@ -257,6 +258,49 @@ class RouteBSemanticLayerTests(unittest.TestCase):
         result = agent.ask("各地区 VIP 客户的净收入是多少？")
         self.assertEqual(result.status, "answered")
         self.assertEqual(result.rows, (("East", 200000.0), ("North", 155000.0), ("South", 150000.0)))
+
+
+class WorkbenchWebTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.bundle = ScenarioBundle.from_dir(EXAMPLE_SCENARIO)
+        self.app = WorkbenchApp(self.bundle, llm=None)
+
+    def test_static_assets_and_scenario_inventory_endpoints(self) -> None:
+        for path, mime in (
+            ("/", "text/html"),
+            ("/styles.css", "text/css"),
+            ("/app.js", "text/javascript"),
+        ):
+            status, headers, body = self.app.handle("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertIn(mime, headers["Content-Type"])
+            self.assertTrue(len(body) > 100)
+
+        status, _, body = self.app.handle("GET", "/api/scenario")
+        self.assertEqual(status, 200)
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(data["name"], "sales_audit")
+        self.assertIn("orders", data["tables"])
+        self.assertEqual(len(data["docs"]), 1)
+        self.assertEqual(len(data["semantic"]["metrics"]), 4)
+
+        status, _, body = self.app.handle("GET", "/api/doc?doc_id=sales_policy&page=2")
+        self.assertEqual(status, 200)
+        doc = json.loads(body.decode("utf-8"))
+        self.assertIn("净收入", doc["text"])
+
+    def test_ask_route_b_offline_and_route_a_requires_llm(self) -> None:
+        req_b = json.dumps({"route": "b", "question": "按地区统计净收入口径"}).encode("utf-8")
+        status, _, body = self.app.handle("POST", "/api/ask", body=req_b)
+        self.assertEqual(status, 200)
+        res = json.loads(body.decode("utf-8"))
+        self.assertEqual(res["status"], "answered")
+        self.assertEqual(res["rows"][0], ["East", 235000.0])
+
+        req_a = json.dumps({"route": "a", "question": "统计订单数"}).encode("utf-8")
+        status, _, body = self.app.handle("POST", "/api/ask", body=req_a)
+        self.assertEqual(status, 409)
+        self.assertEqual(json.loads(body.decode("utf-8"))["error"], "llm_not_configured")
 
 
 if __name__ == "__main__":
