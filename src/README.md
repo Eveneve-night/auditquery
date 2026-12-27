@@ -2,6 +2,8 @@
 
 | 路径 | 职责 |
 |---|---|
+| `backend/core/` | 场景无关的可复用底座：只读 SQL/CSV 数据仓、文档检索与页级阅读、Tool-Calling 模型客户端 |
+| `backend/routes/` | 基于底座搭建的路线 A（Tool-Calling 单智能体）、路线 B（语义层确定性指标问数）与场景加载器/CLI |
 | `backend/product/` | 服务入口、管理员认证、会话、加密存储和文档生命周期 |
 | `backend/api/` | API 与在线问答服务接线 |
 | `backend/agent/` | 路由、澄清和循环预算 |

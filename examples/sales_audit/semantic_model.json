@@ -1,0 +1,97 @@
+{
+  "name": "sales_audit",
+  "description": "销售审计场景语义模型：定义净收入、订单量、退款额等标准口径与维度关联。",
+  "tables": ["orders", "customers"],
+  "joins": [
+    {
+      "from_table": "orders",
+      "to_table": "customers",
+      "type": "LEFT",
+      "on": "orders.customer_id = customers.customer_id"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "net_revenue",
+      "label": "净收入",
+      "description": "已完成订单的实收金额总和（不含退款与取消订单）",
+      "table": "orders",
+      "sql_expr": "ROUND(COALESCE(SUM(orders.amount_cny), 0), 2)",
+      "default_filters": ["orders.status = 'completed'"],
+      "unit": "元",
+      "doc_ref": "sales_policy"
+    },
+    {
+      "name": "order_count",
+      "label": "订单数",
+      "description": "订单总笔数",
+      "table": "orders",
+      "sql_expr": "COUNT(orders.order_id)",
+      "default_filters": [],
+      "unit": "笔",
+      "doc_ref": null
+    },
+    {
+      "name": "refund_amount",
+      "label": "退款金额",
+      "description": "已退款订单的金额总和",
+      "table": "orders",
+      "sql_expr": "ROUND(COALESCE(SUM(orders.amount_cny), 0), 2)",
+      "default_filters": ["orders.status = 'refunded'"],
+      "unit": "元",
+      "doc_ref": "sales_policy"
+    },
+    {
+      "name": "customer_count",
+      "label": "客户数",
+      "description": "客户去重数量",
+      "table": "customers",
+      "sql_expr": "COUNT(DISTINCT customers.customer_id)",
+      "default_filters": [],
+      "unit": "家",
+      "doc_ref": "sales_policy"
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "region",
+      "label": "地区",
+      "table": "customers",
+      "column": "region",
+      "description": "客户所属大区",
+      "allowed_values": ["East", "North", "South"]
+    },
+    {
+      "name": "tier",
+      "label": "客户等级",
+      "table": "customers",
+      "column": "tier",
+      "description": "客户分级",
+      "allowed_values": ["VIP", "Standard"]
+    },
+    {
+      "name": "order_month",
+      "label": "月份",
+      "table": "orders",
+      "column": "order_month",
+      "description": "订单月份（YYYY-MM）",
+      "allowed_values": ["2026-01", "2026-02"]
+    },
+    {
+      "name": "status",
+      "label": "订单状态",
+      "table": "orders",
+      "column": "status",
+      "description": "订单履约状态",
+      "allowed_values": ["completed", "refunded", "cancelled"]
+    }
+  ],
+  "synonyms": {
+    "营收": "net_revenue",
+    "销售额": "net_revenue",
+    "gmv": "net_revenue",
+    "收入": "net_revenue",
+    "单量": "order_count",
+    "退款": "refund_amount"
+  }
+}

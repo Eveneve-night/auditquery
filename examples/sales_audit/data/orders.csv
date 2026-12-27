@@ -1,0 +1,11 @@
+order_id,customer_id,order_month,status,amount_cny
+O1001,C001,2026-01,completed,120000
+O1002,C001,2026-02,completed,80000
+O1003,C002,2026-01,completed,35000
+O1004,C002,2026-02,refunded,15000
+O1005,C003,2026-01,completed,95000
+O1006,C003,2026-02,completed,60000
+O1007,C004,2026-02,cancelled,20000
+O1008,C005,2026-01,completed,150000
+O1009,C005,2026-02,refunded,25000
+O1010,C006,2026-02,completed,40000
