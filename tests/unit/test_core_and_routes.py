@@ -328,6 +328,28 @@ class WorkbenchWebTests(unittest.TestCase):
             doc_ids = [d["doc_id"] for d in data["scenario"]["docs"]]
             self.assertIn("return_policy", doc_ids)
 
+    def test_empty_initial_workspace_has_zero_internal_info(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "empty"
+            (ws / "data").mkdir(parents=True)
+            (ws / "docs").mkdir(parents=True)
+            app = WorkbenchApp(ScenarioBundle.from_dir(ws), llm=None, upload_dir=ws)
+
+            status, _, body = app.handle("GET", "/api/scenario")
+            self.assertEqual(status, 200)
+            data = json.loads(body.decode("utf-8"))
+            self.assertFalse(data["has_materials"])
+            self.assertEqual(data["tables"], {})
+            self.assertEqual(data["docs"], [])
+            self.assertIsNone(data["semantic"])
+
+            req = json.dumps({"route": "b", "question": "你好"}).encode("utf-8")
+            status, _, body = app.handle("POST", "/api/ask", body=req)
+            self.assertEqual(status, 200)
+            self.assertIn("尚未导入", json.loads(body.decode("utf-8"))["answer"])
+
 
 if __name__ == "__main__":
     unittest.main()

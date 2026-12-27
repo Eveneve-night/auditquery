@@ -1,4 +1,4 @@
-/* AuditQuery Customer Workbench — clean, zero-framework vanilla JS. */
+/* AuditQuery Customer Workbench — plain natural language, zero code noise. */
 
 (() => {
   const state = {
@@ -35,7 +35,6 @@
 
   function renderScenario(data) {
     state.scenario = data;
-    $("scenario-name").textContent = data.name || "默认工作区";
 
     const tables = Object.entries(data.tables || {});
     $("table-count").textContent = String(tables.length);
@@ -46,14 +45,14 @@
               <div class="inv-item">
                 <div class="inv-row">
                   <span class="inv-name">${escapeHtml(name)}</span>
-                  <span class="inv-meta">${info.row_count} 行</span>
+                  <span class="inv-meta">共 ${info.row_count} 条</span>
                 </div>
-                <div class="inv-desc">${escapeHtml((info.columns || []).map((c) => c.name).join(" · "))}</div>
+                <div class="inv-desc">包含 ${info.column_count ?? (info.columns || []).length} 个字段</div>
               </div>
             `
           )
           .join("")
-      : `<div class="inv-item muted">暂无数据表，点击右上角导入 CSV 或 SQLite</div>`;
+      : `<div class="inv-item muted">暂未导入</div>`;
 
     const docs = data.docs || [];
     $("doc-count").textContent = String(docs.length);
@@ -72,7 +71,7 @@
             `
           )
           .join("")
-      : `<div class="inv-item muted">暂无文档，支持导入 MD / TXT / PDF</div>`;
+      : `<div class="inv-item muted">暂未导入</div>`;
 
     const metrics = data.semantic?.metrics || [];
     $("metric-count").textContent = String(metrics.length);
@@ -87,6 +86,25 @@
         `
       )
       .join("");
+
+    const emptyEl = $("empty-state");
+    if (emptyEl) {
+      if (data.has_materials) {
+        emptyEl.innerHTML = `
+          <div class="empty-title">资料已就绪，可以直接提问</div>
+          <p class="empty-sub">
+            输入你想查询的数据统计或业务规则，系统将基于左侧已导入的资料给出结论与原文依据。
+          </p>
+        `;
+      } else {
+        emptyEl.innerHTML = `
+          <div class="empty-title">当前尚未导入资料</div>
+          <p class="empty-sub">
+            点击右上角「+ 导入本地资料」，添加本地的数据表格或文档资料后，即可直接用自然语言提问并查看原文依据。
+          </p>
+        `;
+      }
+    }
   }
 
   async function loadScenario() {
@@ -98,7 +116,7 @@
     const res = await fetch(`/api/doc?doc_id=${encodeURIComponent(docId)}&page=${encodeURIComponent(page)}`);
     const data = await res.json();
     if (!res.ok) return;
-    $("drawer-title").textContent = `${data.title} · 第 ${data.page} 节`;
+    $("drawer-title").textContent = `${data.title}（第 ${data.page} 节）`;
     $("drawer-body").textContent = data.text || "";
     $("drawer-backdrop").hidden = false;
     $("doc-drawer").hidden = false;
@@ -109,9 +127,10 @@
     $("doc-drawer").hidden = true;
   }
 
-  function exportCsv(columns, rows) {
+  function exportTable(columns, rows, labels) {
     const quote = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
-    const lines = [columns.map(quote).join(","), ...rows.map((r) => r.map(quote).join(","))];
+    const header = columns.map((c) => quote(labels[c] || c)).join(",");
+    const lines = [header, ...rows.map((r) => r.map(quote).join(","))];
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -136,6 +155,7 @@
     const blockCls = status === "refused" ? "is-error" : status === "clarification_required" ? "is-clarify" : "";
     const cols = payload.columns || [];
     const rows = payload.rows || [];
+    const labels = payload.column_labels || state.scenario?.column_labels || {};
     const docCites = (payload.citations || []).filter((c) => c.source_type === "doc");
 
     const tableHtml =
@@ -143,12 +163,12 @@
         ? `
           <div class="data-section">
             <div class="section-bar">
-              <span>查询结果（共 ${rows.length} 条）</span>
-              <button id="export-csv-btn" class="text-btn" type="button">导出 CSV</button>
+              <span>查询明细（共 ${rows.length} 条）</span>
+              <button id="export-csv-btn" class="text-btn" type="button">导出表格</button>
             </div>
             <div class="table-wrap">
               <table class="data-table">
-                <thead><tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
+                <thead><tr>${cols.map((c) => `<th>${escapeHtml(labels[c] || c)}</th>`).join("")}</tr></thead>
                 <tbody>
                   ${rows
                     .map(
@@ -190,7 +210,7 @@
                 return `
                   <div class="cite-card">
                     <button class="inv-link" data-doc-id="${escapeHtml(c.source_id)}" data-page="${escapeHtml(pageNum)}" type="button">
-                      ${escapeHtml(c.source_id)} · 第 ${escapeHtml(pageNum)} 节（查看原文）
+                      查看原文：${escapeHtml(c.source_id)}（第 ${escapeHtml(pageNum)} 节）
                     </button>
                     <div class="cite-snippet">${escapeHtml(c.snippet)}</div>
                   </div>
@@ -202,27 +222,17 @@
       `
       : "";
 
-    const sqlHtml = payload.sql
-      ? `
-        <details class="audit-details">
-          <summary>核对查询语句（SQL）</summary>
-          <pre class="sql-code">${escapeHtml(payload.sql)}</pre>
-        </details>
-      `
-      : "";
-
     container.innerHTML = `
       <div class="ledger">
         <div class="answer-block ${blockCls}">${escapeHtml(payload.answer || "")}</div>
         ${clarifyHtml}
         ${tableHtml}
         ${citeHtml}
-        ${sqlHtml}
       </div>
     `;
 
     const csvBtn = $("export-csv-btn");
-    if (csvBtn) csvBtn.addEventListener("click", () => exportCsv(cols, rows));
+    if (csvBtn) csvBtn.addEventListener("click", () => exportTable(cols, rows, labels));
 
     container.querySelectorAll("[data-clarify]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -245,7 +255,7 @@
         (item, idx) => `
           <button class="history-item" type="button" data-hist="${idx}">
             <span>${escapeHtml(item.question)}</span>
-            <span class="muted">${item.route === "a" ? "自由分析" : "标准口径"}</span>
+            <span class="muted">${item.route === "a" ? "自由分析" : "标准查询"}</span>
           </button>
         `
       )
@@ -301,12 +311,12 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        showNotice(data.message || "导入失败。", true);
+        showNotice(data.message || "导入失败，请重试。", true);
         return;
       }
       renderScenario(data.scenario);
       const names = (data.saved || []).map((f) => f.name).join("、");
-      showNotice(`已导入并生效：${names}`);
+      showNotice(`已导入资料：${names}`);
     } catch (err) {
       showNotice(`导入失败：${err.message}`, true);
     }
@@ -325,13 +335,6 @@
   $("query-form").addEventListener("submit", (e) => {
     e.preventDefault();
     executeQuery($("question-input").value);
-  });
-
-  $("quick-prompts").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-q]");
-    if (!btn) return;
-    $("question-input").value = btn.dataset.q;
-    executeQuery(btn.dataset.q);
   });
 
   document.addEventListener("click", (e) => {

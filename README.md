@@ -33,14 +33,21 @@ python -m pip install -r requirements-product.txt
 
 ### 启动工作台（Windows PowerShell）
 
-**离线直接体验（自带销售审计样例，无需模型 API Key）：**
+**方式 A：纯净空白启动（默认，零预置干扰信息，启动后在页面右上角导入你的本地资料）：**
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m backend.routes.web --port 8080
+```
+
+**方式 B：加载随附销售审计示例体验：**
 
 ```powershell
 $env:PYTHONPATH = "src"
 python -m backend.routes.web --scenario examples/sales_audit --port 8080
 ```
 
-打开浏览器访问 `http://127.0.0.1:8080/` 即可直接使用「标准口径」查询与「+ 导入本地资料」。
+打开浏览器访问 `http://127.0.0.1:8080/` 即可使用。
 
 **接入在线模型（解锁「自由分析」与自然语言语义解析，支持 OpenAI / 通义千问 / DeepSeek / 本地 Ollama 等兼容接口）：**
 

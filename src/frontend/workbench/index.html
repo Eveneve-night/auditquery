@@ -3,21 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AuditQuery — 资料问答与问数</title>
+  <title>资料问答与问数工作台</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark">■</span>
-      <span class="brand-name">AUDITQUERY</span>
-      <span class="brand-sep">/</span>
-      <span id="scenario-name" class="brand-scene">加载中</span>
+      <span class="brand-name">资料问答与问数</span>
     </div>
 
     <div class="topbar-controls">
       <div class="route-switch" role="tablist" aria-label="查询模式">
-        <button id="route-b-btn" class="route-btn active" data-route="b" type="button">标准口径</button>
+        <button id="route-b-btn" class="route-btn active" data-route="b" type="button">标准查询</button>
         <button id="route-a-btn" class="route-btn" data-route="a" type="button">自由分析</button>
       </div>
       <button id="upload-trigger" class="upload-btn" type="button">+ 导入本地资料</button>
@@ -26,10 +24,10 @@
   </header>
 
   <div class="shell">
-    <aside class="rail" aria-label="当前资料">
+    <aside class="rail" aria-label="已导入资料">
       <section class="rail-section">
         <div class="rail-head">
-          <span>数据表</span>
+          <span>数据表格</span>
           <span id="table-count" class="mono muted">0</span>
         </div>
         <div id="tables-list" class="inventory-list"></div>
@@ -43,9 +41,9 @@
         <div id="docs-list" class="inventory-list"></div>
       </section>
 
-      <section class="rail-section" id="metrics-section">
+      <section class="rail-section" id="metrics-section" hidden>
         <div class="rail-head">
-          <span>可用指标</span>
+          <span>已配置指标</span>
           <span id="metric-count" class="mono muted">0</span>
         </div>
         <div id="metrics-list" class="inventory-list"></div>
@@ -60,24 +58,17 @@
           id="question-input"
           name="question"
           type="text"
-          placeholder="输入你想查询的数据或业务规则，例如：按地区统计净收入"
+          placeholder="输入你想了解的数据或文档问题…"
           required
         >
         <button id="submit-btn" class="exec-btn" type="submit">查询</button>
       </form>
 
-      <div class="quick-bar" id="quick-prompts">
-        <button type="button" class="quick-btn" data-q="按地区统计净收入口径">按地区统计净收入</button>
-        <button type="button" class="quick-btn" data-q="按月份统计退款金额">按月份看退款金额</button>
-        <button type="button" class="quick-btn" data-q="统计各客户等级的订单数">各客户等级订单数</button>
-        <button type="button" class="quick-btn" data-q="高价值客户认定标准是什么？">高价值客户认定标准</button>
-      </div>
-
       <section id="result-area" class="result-area">
-        <div class="empty-ledger">
-          <div class="empty-title">直接提问，获取可核对的数据结论与原文依据</div>
+        <div class="empty-ledger" id="empty-state">
+          <div class="empty-title">当前尚未导入资料</div>
           <p class="empty-sub">
-            点击右上角「+ 导入本地资料」可随时导入你的 CSV / SQLite 数据表或 Markdown / TXT / PDF 文档，导入后立即生效。
+            点击右上角「+ 导入本地资料」，添加本地的数据表格或文档资料后，即可直接用自然语言提问并查看原文依据。
           </p>
         </div>
       </section>
