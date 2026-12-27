@@ -302,6 +302,32 @@ class WorkbenchWebTests(unittest.TestCase):
         self.assertEqual(status, 409)
         self.assertEqual(json.loads(body.decode("utf-8"))["error"], "llm_not_configured")
 
+    def test_upload_local_csv_and_md_hot_reloads_scenario(self) -> None:
+        import base64
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "workspace"
+            shutil.copytree(EXAMPLE_SCENARIO, ws)
+            app = WorkbenchApp(ScenarioBundle.from_dir(ws), llm=None, upload_dir=ws)
+
+            csv_bytes = b"sku,price\nA1,99\nA2,199\n"
+            md_bytes = "# 退货政策\n7天无理由退货。\n".encode("utf-8")
+            payload = json.dumps({
+                "files": [
+                    {"name": "products.csv", "content_base64": base64.b64encode(csv_bytes).decode("ascii")},
+                    {"name": "return_policy.md", "content_base64": base64.b64encode(md_bytes).decode("ascii")},
+                ]
+            }).encode("utf-8")
+
+            status, _, body = app.handle("POST", "/api/upload", body=payload)
+            self.assertEqual(status, 200)
+            data = json.loads(body.decode("utf-8"))
+            self.assertIn("products", data["scenario"]["tables"])
+            doc_ids = [d["doc_id"] for d in data["scenario"]["docs"]]
+            self.assertIn("return_policy", doc_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

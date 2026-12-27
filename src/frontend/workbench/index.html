@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AUDITQUERY // 问答与问数工作台</title>
+  <title>AuditQuery — 资料问答与问数</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -12,24 +12,21 @@
       <span class="brand-mark">■</span>
       <span class="brand-name">AUDITQUERY</span>
       <span class="brand-sep">/</span>
-      <span id="scenario-name" class="mono">LOADING…</span>
+      <span id="scenario-name" class="brand-scene">加载中</span>
     </div>
 
     <div class="topbar-controls">
-      <div class="route-switch" role="tablist" aria-label="执行路线">
-        <button id="route-b-btn" class="route-btn active" data-route="b" type="button">
-          <span class="tag">B</span> 语义层问数
-        </button>
-        <button id="route-a-btn" class="route-btn" data-route="a" type="button">
-          <span class="tag">A</span> 工具调用
-        </button>
+      <div class="route-switch" role="tablist" aria-label="查询模式">
+        <button id="route-b-btn" class="route-btn active" data-route="b" type="button">标准口径</button>
+        <button id="route-a-btn" class="route-btn" data-route="a" type="button">自由分析</button>
       </div>
-      <div id="mode-indicator" class="status-cell mono">OFFLINE</div>
+      <button id="upload-trigger" class="upload-btn" type="button">+ 导入本地资料</button>
+      <input id="file-input" type="file" multiple accept=".csv,.sqlite,.sqlite3,.db,.md,.txt,.pdf" hidden>
     </div>
   </header>
 
   <div class="shell">
-    <aside class="rail" aria-label="场景资料清单">
+    <aside class="rail" aria-label="当前资料">
       <section class="rail-section">
         <div class="rail-head">
           <span>数据表</span>
@@ -40,7 +37,7 @@
 
       <section class="rail-section">
         <div class="rail-head">
-          <span>参考文档</span>
+          <span>文档资料</span>
           <span id="doc-count" class="mono muted">0</span>
         </div>
         <div id="docs-list" class="inventory-list"></div>
@@ -48,7 +45,7 @@
 
       <section class="rail-section" id="metrics-section">
         <div class="rail-head">
-          <span>语义指标（路线 B）</span>
+          <span>可用指标</span>
           <span id="metric-count" class="mono muted">0</span>
         </div>
         <div id="metrics-list" class="inventory-list"></div>
@@ -56,39 +53,39 @@
     </aside>
 
     <main class="workspace">
+      <div id="upload-banner" class="notice-bar" hidden></div>
+
       <form id="query-form" class="command-bar" autocomplete="off">
-        <label class="prompt-glyph mono" for="question-input">&gt;</label>
         <input
           id="question-input"
           name="question"
           type="text"
-          placeholder="输入业务问题，例如：按地区统计净收入口径 / 退款金额按月份对比"
+          placeholder="输入你想查询的数据或业务规则，例如：按地区统计净收入"
           required
         >
-        <button id="submit-btn" class="exec-btn" type="submit">执行 ↵</button>
+        <button id="submit-btn" class="exec-btn" type="submit">查询</button>
       </form>
 
       <div class="quick-bar" id="quick-prompts">
-        <span class="quick-label mono">示例</span>
-        <button type="button" class="quick-btn" data-q="按地区统计净收入口径">按地区统计净收入口径</button>
-        <button type="button" class="quick-btn" data-q="按月份统计退款金额">按月份统计退款金额</button>
-        <button type="button" class="quick-btn" data-q="统计各客户等级的订单数">统计各客户等级的订单数</button>
+        <button type="button" class="quick-btn" data-q="按地区统计净收入口径">按地区统计净收入</button>
+        <button type="button" class="quick-btn" data-q="按月份统计退款金额">按月份看退款金额</button>
+        <button type="button" class="quick-btn" data-q="统计各客户等级的订单数">各客户等级订单数</button>
         <button type="button" class="quick-btn" data-q="高价值客户认定标准是什么？">高价值客户认定标准</button>
       </div>
 
       <section id="result-area" class="result-area">
         <div class="empty-ledger">
-          <div class="empty-title">就绪 · 等待查询指令</div>
+          <div class="empty-title">直接提问，获取可核对的数据结论与原文依据</div>
           <p class="empty-sub">
-            左侧可随时检查当前场景的数据表字段、文档页与语义指标定义；执行后的每条结论均附带只读 SQL、原始结果表、文档引用与调用轨迹。
+            点击右上角「+ 导入本地资料」可随时导入你的 CSV / SQLite 数据表或 Markdown / TXT / PDF 文档，导入后立即生效。
           </p>
         </div>
       </section>
 
       <section class="history-panel" id="history-panel" hidden>
         <div class="panel-head">
-          <span>执行记录</span>
-          <button id="clear-history-btn" class="text-btn mono" type="button">清空</button>
+          <span>最近查询</span>
+          <button id="clear-history-btn" class="text-btn" type="button">清空</button>
         </div>
         <div id="history-list" class="history-list"></div>
       </section>
@@ -96,10 +93,10 @@
   </div>
 
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside id="doc-drawer" class="drawer" aria-label="文档原文核对" hidden>
+  <aside id="doc-drawer" class="drawer" aria-label="文档原文" hidden>
     <div class="drawer-head">
-      <span id="drawer-title" class="mono">DOC</span>
-      <button id="drawer-close" class="text-btn mono" type="button">关闭 [ESC]</button>
+      <span id="drawer-title">文档原文</span>
+      <button id="drawer-close" class="text-btn" type="button">关闭</button>
     </div>
     <pre id="drawer-body" class="drawer-body"></pre>
   </aside>
