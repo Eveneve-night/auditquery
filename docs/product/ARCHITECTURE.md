@@ -4,7 +4,7 @@
 
 SQL 链：api/online_sql_service → proposal、领域语义/Schema → SafetyGate → ReadonlyExecutor。固定 Chinook 领域仍是当前限制。模型没有数据库、文件或凭据直接权限。
 
-product/auth、secret_store、document_store、visitor 负责身份、CSRF、加密凭据和生命周期。data_sources 提供事务 Registry/CAS/幂等、契约与授权；Connector 执行能力仍为 unsupported，管理 HTTP 尚未接通。
+product/auth、secret_store、document_store、visitor 负责身份、CSRF、加密凭据和生命周期。此前未接通的数据源空壳（data_sources Registry/Connector 占位）、评测框架（evaluation/semantics/schema_linking/document_processing）及历史竞赛脚本已按奥卡姆剃刀原则移除，后续将按场景需求以最小可行适配器方式重新接入。
 
 公共接口和配置使用版本化契约。修改字段或行为时须明确兼容范围并补充回归。
 

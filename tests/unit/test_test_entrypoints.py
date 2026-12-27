@@ -72,7 +72,7 @@ class RunnerBehaviourTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
     def test_selected_suite_runs_and_reports_a_summary(self):
-        result = self._run("--suite", "round2-schema-linking")
+        result = self._run("--suite", "visitor-rag")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("All 1 suite(s) passed", result.stdout)
 
@@ -83,9 +83,9 @@ class RunnerBehaviourTests(unittest.TestCase):
         self.assertEqual(code, SPECIALIZED.EXIT_FAILED)
 
     def test_missing_prerequisite_is_incomplete_not_passed(self):
-        with mock.patch.object(SPECIALIZED, "missing_requirements", return_value=["pdfplumber"]):
-            strict = SPECIALIZED.main(["--suite", "round2-document"])
-            lenient = SPECIALIZED.main(["--suite", "round2-document", "--allow-skip"])
+        with mock.patch.object(SPECIALIZED, "missing_requirements", return_value=["node"]):
+            strict = SPECIALIZED.main(["--suite", "frontend-console"])
+            lenient = SPECIALIZED.main(["--suite", "frontend-console", "--allow-skip"])
         self.assertEqual(strict, SPECIALIZED.EXIT_INCOMPLETE)
         self.assertEqual(lenient, SPECIALIZED.EXIT_OK)
 

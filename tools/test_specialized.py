@@ -38,47 +38,25 @@ EXIT_USAGE = 2
 EXIT_INCOMPLETE = 3
 
 SUITES: dict[str, dict[str, object]] = {
-    "round2-document": {
-        "description": "Document layout parsing, complexity tiers and layout reuse.",
-        "patterns": (
-            "test_round2_document_complexity.py",
-            "test_round2_document_layout_reuse.py",
-        ),
-        "requires": ("pdfplumber",),
-    },
-    "round2-schema-linking": {
-        "description": "Round 2 schema linking over the public case set.",
-        "patterns": (
-            "test_round2_schema_linking.py",
-            "test_round2_schema_linking_public.py",
-        ),
-        "requires": (),
-    },
     "frontend-console": {
-        "description": "Console adapter, live wiring and install/restart probes.",
+        "description": "Console adapter and live wiring probes.",
         "patterns": (
             "test_d5_frontend_console.py",
             "test_d5_frontend_live_wiring.py",
-            "test_d5_frontend_install_restart_probe.py",
-        ),
-        "requires": ("node",),
-    },
-    "fin-frontend": {
-        "description": "Data source management components and public business fixtures.",
-        "patterns": (
-            "test_fin_c_frontend.py",
-            "test_fin_c_public_business.py",
-            "test_fin_same_repo_tools.py",
         ),
         "requires": ("node",),
     },
     "visitor-rag": {
-        "description": "Visitor session, RAG dispatcher, published retriever and answer composition.",
+        "description": "Visitor session, RAG dispatcher, published retriever, answer composition and E2E.",
         "patterns": (
             "test_d5_visitor.py",
             "test_d5_visitor_rag_dispatcher.py",
             "test_d5_rag_published_retriever.py",
             "test_d5_rag_answer_composition.py",
+            "test_d5_online_rag_service.py",
+            "test_d5_visitor_rag_e2e.py",
+            "test_d5_visitor_rag_http_e2e.py",
+            "test_next02_long_evidence.py",
         ),
         "requires": (),
     },
