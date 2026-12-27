@@ -17,7 +17,7 @@ PATTERNS = (
     "test_d4_sql_safety.py", "test_d5_auth_rbac.py", "test_d5_secret_store.py",
     "test_d5_document_lifecycle.py", "test_d5_product_server.py",
     "test_d5_product_snapshot.py", "test_model_settings.py",
-    "test_test_entrypoints.py",
+    "test_core_and_routes.py", "test_test_entrypoints.py",
 )
 
 if __name__ == "__main__":

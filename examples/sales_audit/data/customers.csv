@@ -1,0 +1,7 @@
+customer_id,customer_name,region,tier
+C001,华东科技,East,VIP
+C002,江南制造,East,Standard
+C003,华北能源,North,VIP
+C004,燕京商贸,North,Standard
+C005,华南电子,South,VIP
+C006,岭南物流,South,Standard
